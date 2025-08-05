@@ -44,13 +44,12 @@ web_scraper_amazon/
 
 ---
 
-### ▶Como executar o projeto
+### Como executar o projeto
 
 1. Clone o repositório:
 
 ```bash
 git clone https://github.com/seu-usuario/web_scraper_amazon.git
-cd web_scraper_amazon
 ```
 
 2. Instale as dependências:
@@ -59,11 +58,6 @@ cd web_scraper_amazon
 pip install -r requirements.txt
 ```
 
-> Se não tiver um `requirements.txt`, instale manualmente:
-
-```bash
-pip install selenium pandas openpyxl webdriver-manager
-```
 
 3. Execute o programa:
 
