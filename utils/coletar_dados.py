@@ -2,19 +2,25 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
-import time
 import pandas as pd
+
 
 def coletar_dados_amazon(produto):
     options = Options()
-    options.add_argument("--headless=new")  # Run in headless mode
+    options.add_argument("--headless=new")  # Modo invisível
     driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=options)
 
     try:
         url = f"https://www.amazon.com.br/s?k={produto}"
         driver.get(url)
-        time.sleep(3)
+
+        # Espera até que os resultados estejam visíveis (máx 10 segundos)
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.XPATH, "//div[@data-component-type='s-search-result']"))
+        )
 
         nomes, precos, links, avaliacoes = [], [], [], []
 
@@ -36,7 +42,8 @@ def coletar_dados_amazon(produto):
                 link = "N/A"
 
             try:
-                avaliacao = item.find_element(By.CLASS_NAME, "a-icon-alt").text
+                # Só busca avaliação DENTRO do item
+                avaliacao = item.find_element(By.CLASS_NAME, "a-icon-alt").get_attribute("innerHTML")
             except:
                 avaliacao = "N/A"
 
@@ -54,7 +61,7 @@ def coletar_dados_amazon(produto):
 
         df.to_excel("amazon_products.xlsx", index=False)
 
-        return True  # Indicates success
+        return True
 
     except Exception as e:
         print("Error:", e)
